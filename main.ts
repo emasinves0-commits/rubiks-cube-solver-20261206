@@ -263,16 +263,19 @@ class CubeSolver {
     let spent = 0;
     const stages = [
       { maxPhase1: 12, chunk: 2500000, views: 16 },
-      { maxPhase1: 13, chunk: 9000000, views: 48 },
-      { maxPhase1: 14, chunk: 30000000, views: 48 },
+      { maxPhase1: 13, chunk: 7000000, views: 48 },
+      { maxPhase1: 14, chunk: 12000000, views: 48 },
       { maxPhase1: 12, chunk: 2500000, views: 48 },
     ];
     for (let stage = 0; stage < stages.length; stage++) {
-      for (let vi = 0; vi < stages[stage].views; vi++) {
+      const order = stage === 2
+        ? VIEWS.map((_, i) => i).sort((a, b) => this.viewBest[a] - this.viewBest[b]).slice(0, 4)
+        : VIEWS.map((_, i) => i).slice(0, stages[stage].views);
+      for (const vi of order) {
         if (spent >= budget) break;
         if (this.viewStage[vi] > stage) continue;
         if (this.best <= 16) break;
-        if (stage === 1 && this.viewBest[vi] > this.best + 1) continue;
+        if (stage === 1 && this.viewBest[vi] > this.best) continue;
         if (stage === 2 && this.viewBest[vi] > this.best) continue;
         if (stage === 3 && this.viewStage[vi] > 0) continue;
         const slot = this.slotFor(vi);
@@ -296,7 +299,7 @@ class CubeSolver {
 }
 
 // ---------- main ----------
-const TOTAL_NODES = 95000000;
+const TOTAL_NODES = 55000000;
 const ids = readdirSync(IN).sort();
 const solvers = ids.map(id => new CubeSolver(readFileSync(join(IN, id, 'cube.txt'), 'utf8').trim()));
 let totalUsed = 0;
